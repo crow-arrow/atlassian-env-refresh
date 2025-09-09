@@ -6,6 +6,6 @@
   tasks:
     - name: Debug - Show snippet of DEPLOY_SSH_PRIVATE_KEY
       debug:
-        msg: "{{ lookup('env', 'DEPLOY_SSH_PRIVATE_KEY') ~ '...' if lookup('env', 'ANSIBLE_PRIVATE_KEY') | length > 0 else 'missing ❌' }}"
+        msg: "{{ lookup('env', 'DEPLOY_SSH_PRIVATE_KEY') ~ '...' if lookup('env', 'DEPLOY_SSH_PRIVATE_KEY') | length > 0 else 'missing ❌' }}"
   
         
