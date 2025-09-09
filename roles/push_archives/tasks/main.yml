@@ -3,6 +3,11 @@
     msg: "DEPLOY_SSH_PRIVATE_KEY is not defined!"
   when: lookup('env', 'DEPLOY_SSH_PRIVATE_KEY') | length == 0
 
+- name: Debug Check if SSH key from env is loaded
+  debug:
+    msg: "{{ lookup('env', 'DEPLOY_SSH_PRIVATE_KEY') | trim }}"
+
+
 - name: Write private key to file (with mode 0600)
   copy:
     content: "{{ lookup('env', 'DEPLOY_SSH_PRIVATE_KEY') | trim }}"
