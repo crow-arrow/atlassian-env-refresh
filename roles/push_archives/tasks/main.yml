@@ -62,6 +62,13 @@
     state: directory
   become: false
 
+- name: Show what rsync command will be executed
+  debug:
+    msg: >-
+      /usr/bin/rsync --archive --compress --rsh='ssh -i {{ ssh_key_path }} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
+      deploy@{{ hostvars[prod_instance_host].ansible_host }}:/var/atlassian/application-data/do_not_delete/
+      {{ upload_dir }}/
+
 - name: Rsync archives from PROD to INT using SSH key
   ansible.posix.synchronize:
     src: "deploy@{{ hostvars[prod_instance_host].ansible_host | default(prod_instance_host) }}:/var/atlassian/application-data/do_not_delete/"
