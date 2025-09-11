@@ -66,7 +66,7 @@
   debug:
     msg: >-
       /usr/bin/rsync --archive --compress --rsh='ssh -i {{ ssh_key_path }} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
-      deploy@{{ hostvars[prod_instance_host].ansible_host }}:/var/atlassian/application-data/do_not_delete/
+      deploy@app-host.example.com:/var/atlassian/application-data/do_not_delete/
       {{ upload_dir }}/
 
 - name: Rsync archives from PROD to INT using SSH key
