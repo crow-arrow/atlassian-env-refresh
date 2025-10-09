@@ -1,0 +1,103 @@
+-- === Update Application Links for {{ jira_instance }} ({{ env }}) ===
+-- Replace URLs inside propertystring.propertyvalue where property_key LIKE '%app%'
+-- to match the correct environment ({{ env_prefix }}).
+
+-- Shared Confluence
+UPDATE propertystring
+SET propertyvalue = '{{ base_url_prefix }}/{{ env_prefix }}shared-confluence'
+WHERE id = ANY (
+  SELECT ps.id FROM propertystring ps
+  INNER JOIN propertyentry pe ON ps.id = pe.id
+  WHERE ps.propertyvalue LIKE '%shared-confluence.{{ domain_root }}%'
+    AND pe.property_key LIKE '%app%'
+);
+
+-- Shared JIRA
+UPDATE propertystring
+SET propertyvalue = '{{ base_url_prefix }}/{{ env_prefix }}shared-jira'
+WHERE id = ANY (
+  SELECT ps.id FROM propertystring ps
+  INNER JOIN propertyentry pe ON ps.id = pe.id
+  WHERE ps.propertyvalue LIKE '%shared-jira.{{ domain_root }}%'
+    AND pe.property_key LIKE '%app%'
+);
+
+-- team-b JIRA
+UPDATE propertystring
+SET propertyvalue = '{{ base_url_prefix }}/{{ env_prefix }}team-b-jira'
+WHERE id = ANY (
+  SELECT ps.id FROM propertystring ps
+  INNER JOIN propertyentry pe ON ps.id = pe.id
+  WHERE ps.propertyvalue LIKE '%team-b-jira.{{ domain_root }}%'
+    AND pe.property_key LIKE '%app%'
+);
+
+-- team-b Confluence
+UPDATE propertystring
+SET propertyvalue = '{{ base_url_prefix }}/{{ env_prefix }}team-b-confluence'
+WHERE id = ANY (
+  SELECT ps.id FROM propertystring ps
+  INNER JOIN propertyentry pe ON ps.id = pe.id
+  WHERE ps.propertyvalue LIKE '%team-b-confluence.{{ domain_root }}%'
+    AND pe.property_key LIKE '%app%'
+);
+
+-- team-c JIRA
+UPDATE propertystring
+SET propertyvalue = '{{ base_url_prefix }}/{{ env_prefix }}team-c-jira'
+WHERE id = ANY (
+  SELECT ps.id FROM propertystring ps
+  INNER JOIN propertyentry pe ON ps.id = pe.id
+  WHERE ps.propertyvalue LIKE '%team-c-jira.{{ domain_root }}%'
+    AND pe.property_key LIKE '%app%'
+);
+
+-- Wiki
+UPDATE propertystring
+SET propertyvalue = '{{ base_url_prefix }}/{{ env_prefix }}wiki'
+WHERE id = ANY (
+  SELECT ps.id FROM propertystring ps
+  INNER JOIN propertyentry pe ON ps.id = pe.id
+  WHERE ps.propertyvalue LIKE '%wiki.{{ domain_root }}%'
+    AND pe.property_key LIKE '%app%'
+);
+
+-- team-a Confluence
+UPDATE propertystring
+SET propertyvalue = '{{ base_url_prefix }}/{{ env_prefix }}team-a-confluence'
+WHERE id = ANY (
+  SELECT ps.id FROM propertystring ps
+  INNER JOIN propertyentry pe ON ps.id = pe.id
+  WHERE ps.propertyvalue LIKE '%team-a-confluence.{{ domain_root }}%'
+    AND pe.property_key LIKE '%app%'
+);
+
+-- Dedicated demo Confluence
+UPDATE propertystring
+SET propertyvalue = '{{ base_url_prefix }}/{{ env_prefix }}dedicated-demo-confluence'
+WHERE id = ANY (
+  SELECT ps.id FROM propertystring ps
+  INNER JOIN propertyentry pe ON ps.id = pe.id
+  WHERE ps.propertyvalue LIKE '%dedicated-demo-confluence.{{ domain_root }}%'
+    AND pe.property_key LIKE '%app%'
+);
+
+-- Pilot demo Confluence
+UPDATE propertystring
+SET propertyvalue = '{{ base_url_prefix }}/{{ env_prefix }}demo-app-confluence'
+WHERE id = ANY (
+  SELECT ps.id FROM propertystring ps
+  INNER JOIN propertyentry pe ON ps.id = pe.id
+  WHERE ps.propertyvalue LIKE '%demo-app-confluence.{{ domain_root }}%'
+    AND pe.property_key LIKE '%app%'
+);
+
+-- Confluence Docs
+UPDATE propertystring
+SET propertyvalue = '{{ base_url_prefix }}/{{ env_prefix }}confluence-docs'
+WHERE id = ANY (
+  SELECT ps.id FROM propertystring ps
+  INNER JOIN propertyentry pe ON ps.id = pe.id
+  WHERE ps.propertyvalue LIKE '%confluence-docs.{{ domain_root }}%'
+    AND pe.property_key LIKE '%app%'
+);

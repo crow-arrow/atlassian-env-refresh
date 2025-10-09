@@ -1,0 +1,83 @@
+---
+- name: Derive jira_instance for Brand A
+  ansible.builtin.set_fact:
+    jira_instance: "{{ instance }}"
+  when: domain_root == "brand-a.example.com"
+  tags: [set_application_links]
+
+- name: Derive jira_instance for brand-b
+  ansible.builtin.set_fact:
+    jira_instance: "brand-b-{{ instance }}"
+  when: domain_root == "brand-b.example.com"
+  tags: [set_application_links]
+
+# 1️⃣ Проверка обязательных переменных
+- name: Validate required variables
+  ansible.builtin.assert:
+    that:
+      - jira_instance is defined
+      - db_host is defined
+      - db_user is defined
+      - db_name is defined
+      - db_password is defined
+      - base_url_prefix is defined
+      - domain_root is defined
+      - env_prefix is defined
+    fail_msg: >
+      One or more required variables are missing.
+      Make sure jira_instance, db_host, db_user, db_name,
+      db_password, base_url_prefix, env_prefix and domain_root are defined.
+  tags: [set_application_links]
+
+# 2️⃣ Подключаем YAML-мэппинг
+- name: Load application links mapping
+  ansible.builtin.include_vars:
+    file: application_links_map.yml
+  tags: [set_application_links]
+
+# 3️⃣ Определяем, какие ссылки обновлять
+- name: Set app_links for current Jira instance
+  ansible.builtin.set_fact:
+    app_links: "{{ application_links_map[jira_instance] | default([]) }}"
+  tags: [set_application_links]
+
+# 4️⃣ Проверяем, что есть ссылки
+- name: Fail if no app_links found for {{ jira_instance }}
+  ansible.builtin.fail:
+    msg: "No application links defined for {{ jira_instance }} in application_links_map.yml"
+  when: app_links | length == 0
+  tags: [set_application_links]
+
+# 5️⃣ Рендерим SQL под конкретные ссылки
+- name: Render SQL file for updating application links
+  ansible.builtin.template:
+    src: update_application_links.sql.j2
+    dest: /tmp/update_application_links.sql
+    mode: "0644"
+  tags: [set_application_links]
+
+# 6️⃣ Применяем SQL через psql
+- name: Apply SQL file to {{ db_name }} database
+  ansible.builtin.shell: |
+    psql -h {{ db_host }} -U {{ db_user }} -d {{ db_name }} -f /tmp/update_application_links.sql
+  environment:
+    PGPASSWORD: "{{ db_password }}"
+  register: set_app_links_result
+  changed_when: false
+  tags: [set_application_links]
+
+# 7️⃣ Показываем результат
+- name: Show query output
+  ansible.builtin.debug:
+    msg: |
+      ✅ Updated application links for {{ jira_instance }}:
+      {{ app_links | join(', ') }}
+  tags: [set_application_links]
+
+# 8️⃣ Удаляем временный SQL-файл
+- name: Remove temporary SQL file
+  ansible.builtin.file:
+    path: /tmp/update_application_links.sql
+    state: absent
+  when: set_app_links_result is defined
+  tags: [set_application_links]
