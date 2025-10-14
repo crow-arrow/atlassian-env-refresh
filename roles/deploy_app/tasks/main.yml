@@ -10,11 +10,15 @@
     - app_base
     - app_data_base
     - upload_dir
+  tags: [deploy]
 
 - name: Set paths
   set_fact:
     app_path: "{{ app_base }}/{{ env }}/{{ app }}/{{ instance }}"
     app_data_path: "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}"
+    app_backup_path: "{{ app_base }}/{{ env }}/{{ app }}/{{ instance }}_backup"
+    app_data_backup_path: "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}_backup"
+  tags: [deploy]
 
 - name: Ensure instance directories exist
   file:
@@ -27,8 +31,8 @@
     - "{{ app_path }}/bin"
     - "{{ app_path }}/atlassian-jira/WEB-INF/classes"
     - "{{ app_data_path }}"
-    - "{{ app_data_path }}"
   become: true
+  tags: [deploy]
 
 - name: Unpack appdata.tgz
   unarchive:
@@ -36,6 +40,7 @@
     dest: "{{ app_path }}"
     remote_src: yes
   ignore_errors: true
+  tags: [deploy]
 
 - name: Unpack homedir.tgz
   unarchive:
@@ -43,6 +48,7 @@
     dest: "{{ app_data_path }}"
     remote_src: yes
   ignore_errors: true
+  tags: [deploy]
 
 - name: Restore config files
   copy:
@@ -51,29 +57,32 @@
     remote_src: yes
     mode: preserve
   loop:
-    - { src: "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}_dbconfig.xml", dest: "{{ app_data_path }}/dbconfig.xml" }
-    - { src: "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}_eazybi.toml", dest: "{{ app_data_path }}/eazybi.toml" }
-    - { src: "{{ app_base }}/{{ env }}/{{ app }}/{{ instance }}_server.xml", dest: "{{ app_path }}/conf/server.xml" }
-    - { src: "{{ app_base }}/{{ env }}/{{ app }}/{{ instance }}_setenv.sh", dest: "{{ app_path }}/bin/setenv.sh" }
-    - { src: "{{ app_base }}/{{ env }}/{{ app }}/{{ instance }}_jira-application.properties.bak", dest: "{{ app_path }}/atlassian-jira/WEB-INF/classes/jira-application.properties" }
-    - { src: "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}_secrets-config.yaml", dest: "{{ app_data_path }}/secrets-config.yaml" }
+    - { src: "{{ app_data_backup_path }}/dbconfig.xml", dest: "{{ app_data_path }}/dbconfig.xml" }
+    - { src: "{{ app_data_backup_path }}/eazybi.toml", dest: "{{ app_data_path }}/eazybi.toml" }
+    - { src: "{{ app_backup_path }}/server.xml", dest: "{{ app_path }}/conf/server.xml" }
+    - { src: "{{ app_backup_path }}/setenv.sh", dest: "{{ app_path }}/bin/setenv.sh" }
+    - { src: "{{ app_backup_path }}/jira-application.properties.bak", dest: "{{ app_path }}/atlassian-jira/WEB-INF/classes/jira-application.properties" }
+    - { src: "{{ app_data_backup_path }}/secrets-config.yaml", dest: "{{ app_data_path }}/secrets-config.yaml" }
   ignore_errors: true
+  tags: [deploy]
 
 - name: Restore secured directory
   copy:
-    src: "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}_secured/"
+    src: "{{ app_data_backup_path }}/secured/"
     dest: "{{ app_data_path }}/secured/"
     remote_src: yes
     mode: preserve
   ignore_errors: true
+  tags: [deploy]
 
 - name: Restore keys directory
   copy:
-    src: "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}_keys/"
+    src: "{{ app_data_backup_path }}/keys/"
     dest: "{{ app_data_path }}/keys/"
     remote_src: yes
     mode: preserve
   ignore_errors: true
+  tags: [deploy]
 
 - name: Remove uploaded archive files
   file:
@@ -83,14 +92,15 @@
     - "{{ upload_dir }}/{{ current_date }}_{{ instance }}_appdata.tgz"
     - "{{ upload_dir }}/{{ current_date }}_{{ instance }}_homedir.tgz"
   ignore_errors: true
+  tags: [deploy]
 
-# --- cleanup secrets backups (important for security) ---
-- name: Remove secrets backup files
+- name: Remove entire backup directories (optional, set REMOVE_BACKUPS=true)
   file:
     path: "{{ item }}"
     state: absent
   loop:
-    - "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}_secrets-config.yaml"
-    - "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}_secured"
-    - "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}_keys"
+    - "{{ app_backup_path }}"
+    - "{{ app_data_backup_path }}"
   ignore_errors: true
+  when: REMOVE_BACKUPS | default(false) | bool
+  tags: [deploy]
