@@ -110,8 +110,8 @@
   file:
     path: "{{ app_data_path }}/caches/tmp_attachments"
     state: directory
-    owner: jira
-    group: jira
+    owner: "{{ app }}"
+    group: example
     mode: '0755'
 
 - name: Remove uploaded archive files
