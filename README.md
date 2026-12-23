@@ -4,6 +4,15 @@ Copies Jira and Confluence instances from PROD to DEV or INT: takes a snapshot i
 
 > All names in `inventories/example` are placeholders. Real host names, customer names and vaults do **not** belong in this repository.
 
+## Status
+
+The project is no longer in active development.
+
+| Application | State |
+| --- | --- |
+| Jira | Full workflow implemented and tested |
+| Confluence | Partial: snapshot and file deployment only. Database restore, service stop/start and base URL are not implemented yet |
+
 ## Requirements
 
 * Linux, macOS or WSL with Python 3
