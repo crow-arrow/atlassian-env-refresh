@@ -1,0 +1,8 @@
+---
+instance: shared-confluence
+remote_host: shared-confluence-prod.example.com
+SERVICE_NAME: dev-shared-confluence.service
+db_host: db-dev-01.example.com
+db_port: 5432
+db_name: shared_confluence_dev
+db_user: shared_confluence_user

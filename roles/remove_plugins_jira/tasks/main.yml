@@ -1,15 +1,15 @@
-- name: Remove team-a Permission Manager plugin files
+---
+- name: Find plugin files to remove
   ansible.builtin.find:
     paths: "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}/plugins/installed-plugins"
-    patterns: "*team-a-permission-manager*"
+    patterns: "{{ plugins_to_remove[instance] }}"
     file_type: file
-  register: team-a_plugin_files
-  tags: [team-a-permission-manager]
+  register: plugin_files
+  tags: [remove_plugins]
 
-- name: Delete team-a Permission Manager plugin files
+- name: Delete plugin files
   ansible.builtin.file:
     path: "{{ item.path }}"
     state: absent
-  loop: "{{ team-a_plugin_files.files }}"
-  when: team-a_plugin_files.matched > 0
-  tags: [team-a-permission-manager]
+  loop: "{{ plugin_files.files }}"
+  tags: [remove_plugins]

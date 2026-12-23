@@ -2,7 +2,7 @@
 - name: Fail early if required variables are not defined
   fail:
     msg: "Missing required variable: {{ item }}"
-  when: hostvars[inventory_hostname][item] is not defined
+  when: lookup('vars', item, default='') | string | length == 0
   loop:
     - app
     - instance
@@ -88,42 +88,6 @@
   loop: "{{ restore_dir_stats.results | selectattr('stat.exists', 'equalto', true) | list }}"
   become: true
   tags: [deploy]
-
-# - name: Find all cache contents
-#   ansible.builtin.find:
-#     paths:
-#       - "{{ app_data_path }}/caches/indexesV2"
-#       - "{{ app_data_path }}/caches/tmp_attachments"
-#     file_type: any
-#     recurse: yes
-#   register: cache_items
-#   failed_when: false
-#   tags: [deploy]
-
-# - name: Remove cache contents
-#   ansible.builtin.file:
-#     path: "{{ item.path }}"
-#     state: absent
-#   loop: "{{ cache_items.files }}"
-#   when: cache_items.matched > 0
-#   failed_when: false
-#   tags: [deploy]
-
-# - name: Ensure indexesV2 exists
-#   file:
-#     path: "{{ app_data_path }}/caches/indexesV2"
-#     state: directory
-#     owner: "{{ app }}"
-#     group: example
-#     mode: '0755'
-
-# - name: Ensure tmp_attachments exists
-#   file:
-#     path: "{{ app_data_path }}/caches/tmp_attachments"
-#     state: directory
-#     owner: "{{ app }}"
-#     group: example
-#     mode: '0755'
 
 - name: Remove uploaded archive files
   ansible.builtin.file:

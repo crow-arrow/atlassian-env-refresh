@@ -1,10 +1,4 @@
 ---
-- name: Set SSH key path
-  set_fact:
-    ssh_key_path: "/tmp/ssh_key.pem"
-  become: false
-  tags: [sync_attachments]
-
 - name: Fail if SSH key is not defined
   fail:
     msg: "DEPLOY_SSH_PRIVATE_KEY is not defined!"
@@ -47,7 +41,7 @@
   vars:
     ansible_ssh_common_args: >-
       -o StrictHostKeyChecking=no
-      -o UserKcurrent_datenHostsFile=/dev/null
+      -o UserKnownHostsFile=/dev/null
       -i {{ ssh_key_path }}
   delegate_to: "{{ inventory_hostname }}"
   become: false

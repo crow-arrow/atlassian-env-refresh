@@ -1,0 +1,9 @@
+---
+# Jira instance (or its `application_links_key`) -> linked applications
+application_links_map:
+  demo-jira:
+    - demo-confluence
+  shared-jira:
+    - shared-confluence
+  brand-b-shared-jira:
+    - shared-confluence

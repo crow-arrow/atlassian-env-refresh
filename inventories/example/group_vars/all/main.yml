@@ -1,0 +1,28 @@
+---
+current_date: "{{ lookup('pipe', 'date +%Y%m%d') }}"
+
+# Remote user for rsync from production, and group owning the app files
+USER: deploy
+GROUP: atlassian
+
+app_base: /opt/atlassian
+app_data_base: /var/atlassian/application-data
+upload_dir: /var/atlassian/application-data/upload
+snapshot_dir: /var/atlassian/application-data/do_not_delete
+snapshot_expiry_age: 7d
+
+INCLUDE_ATTACHMENTS: false
+INT_ATTACHMENTS_DIR: "{{ app_data_base }}/{{ env }}/{{ app }}/{{ instance }}/attachments"
+PROD_ATTACHMENTS_DIR: "{{ app_data_base }}/{{ app }}/attachments"
+
+# Jira plugin keys disabled in the database after a restore
+plugins_to_disable: []
+
+# Plugin files removed after a restore, per instance (file name patterns)
+plugins_to_remove:
+  shared-jira:
+    - "*example-plugin*"
+
+# Instances whose banner warns about confidential data
+confidential_instances:
+  - shared-jira

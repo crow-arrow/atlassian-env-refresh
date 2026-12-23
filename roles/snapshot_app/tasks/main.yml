@@ -48,7 +48,6 @@
   template:
     src: excl_attachments.txt.j2
     dest: "{{ snapshot_dir }}/excl_attachments.txt"
-  when: attachment_dirs.files | length > 1
   tags: [snapshot]
 
 - name: Create homedir archive
@@ -68,7 +67,6 @@
       -zcvf '{{ homedir_archive }}' .
   args:
     chdir: "{{ application_data_home }}"
-  when: attachment_dirs.files | length > 1
   become: true
   become_user: "{{ ENV_USER }}"
   tags: [snapshot]
@@ -77,7 +75,6 @@
   file:
     path: "{{ snapshot_dir }}/excl_attachments.txt"
     state: absent
-  when: attachment_dirs.files | length > 1
   tags: [snapshot]
 
 - name: Check if attachments directory exists

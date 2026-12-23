@@ -1,0 +1,5 @@
+---
+# Template. Copy to vault/<dev|int|production>/<target_host>.yml, set the values
+# and encrypt it: ansible-vault encrypt vault/int/demo-jira.yml
+jira_db_password: CHANGE_ME
+confluence_db_password: CHANGE_ME

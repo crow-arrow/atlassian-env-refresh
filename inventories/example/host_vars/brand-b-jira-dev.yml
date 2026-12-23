@@ -1,0 +1,12 @@
+---
+instance: brand-b-jira
+remote_host: brand-b-jira-prod.example.com
+SERVICE_NAME: dev-brand-b-jira.service
+domain_root: brand-b.example.com
+jira_baseurl: https://atlassian-dev.brand-b.example.com/dev-brand-b-jira
+# Key in application_links_map, defaults to `instance`
+application_links_key: brand-b-shared-jira
+db_host: db-dev-01.example.com
+db_port: 5432
+db_name: brand_b_jira_dev
+db_user: brand_b_jira_user

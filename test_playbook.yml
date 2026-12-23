@@ -1,5 +1,5 @@
 - name: Restore app to {{ env }} environment
-  hosts: "{{ target_host }}"
+  hosts: "{{ target_host }}-{{ env }}"
   become: true
   become_user: "{{ ENV_USER }}"
   gather_facts: true
@@ -8,7 +8,7 @@
     current_date: "{{ lookup('pipe', 'date +%Y%m%d') }}"
 
   vars_files:
-    - "inventories/{{ env }}/group_vars/{{ target_host }}/vault.yml"
+    - "{{ vault_dir | default('inventories/local/vault') }}/{{ env }}/{{ target_host }}.yml"
 
   tasks:
 
@@ -21,6 +21,7 @@
     - name: Set banner
       import_role:
         name: set_banner
+      when: app == "jira"
       tags: [set_banner]
 
     - name: Set Application Links
@@ -38,4 +39,6 @@
     - name: Remove PROD snapshots
       import_role:
         name: push_archives
+      vars:
+        push_action: remove
       tags: [push]

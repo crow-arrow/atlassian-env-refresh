@@ -9,7 +9,7 @@
     current_date: "{{ lookup('pipe', 'date +%Y%m%d') }}"
 
   vars_files:
-    - inventories/production/group_vars/{{ target_host }}/vault.yml
+    - "{{ vault_dir | default('inventories/local/vault') }}/production/{{ target_host }}.yml"
 
   pre_tasks:
     - name: Validate critical vars for snapshot_app role
@@ -37,7 +37,12 @@
       import_role:
         name: snapshot_app
       tags: [snapshot]
-      
+
+    - name: Remember production database for the restore check
+      ansible.builtin.set_fact:
+        snapshot_source_db: "{{ db_host }}/{{ db_name }}"
+      tags: [always]
+
 - name: Restore app to {{ env }} environment
   hosts: "{{ target_host }}-{{ env }}"
   become: true
@@ -48,7 +53,7 @@
     current_date: "{{ lookup('pipe', 'date +%Y%m%d') }}"
 
   vars_files:
-    - "inventories/{{ env }}/group_vars/{{ target_host }}/vault.yml"
+    - "{{ vault_dir | default('inventories/local/vault') }}/{{ env }}/{{ target_host }}.yml"
 
   pre_tasks:
   - name: Validate restore input vars
@@ -62,11 +67,19 @@
         - INCLUDE_ATTACHMENTS is not none
       fail_msg: "Missing or invalid required variable(s) for restore process"
 
+  - name: Refuse to restore into the production database
+    ansible.builtin.assert:
+      that:
+        - env in ['dev', 'int']
+        - (db_host ~ '/' ~ db_name) != hostvars[target_host].snapshot_source_db | default('')
+      fail_msg: "Target database is the production database, or env is not dev/int"
+    tags: [always]
+
   tasks:
 
     - name: Set timestamp fact
       ansible.builtin.set_fact:
-        current_date: "{{ ansible_date_time.date | regex_replace('-', '') }}"
+        current_date: "{{ ansible_facts.date_time.date | regex_replace('-', '') }}"
 
     - name: Stop application service
       import_role:
@@ -109,24 +122,18 @@
       when: app == "jira"
       tags: [restore]
 
-    - name: Restore database (Confluence only)
-      import_role:
-        name: db_restore_confluence
-      when: app == "confluence"
-      tags: [restore]
-
     - name: Disable Jira plugins
       import_role:
         name: disable_plugins_jira
       when: app == "jira"
       tags: [disable_plugins]
 
-    - name: Remove *team-a-permission-manager* Plugin
+    - name: Remove plugin files
       import_role:
         name: remove_plugins_jira
-      when: app == "jira" and instance == "team-a-jira"
-      tags: [team-a-permission-manager]
-      
+      when: app == "jira" and instance in (plugins_to_remove | default({}))
+      tags: [remove_plugins]
+
     - name: Set base URL
       import_role:
         name: set_base_url
@@ -141,6 +148,7 @@
     - name: Set banner
       import_role:
         name: set_banner
+      when: app == "jira"
       tags: [set_banner]
 
     - name: Start application service

@@ -1,0 +1,8 @@
+---
+instance: demo-confluence
+remote_host: demo-confluence-prod.example.com
+SERVICE_NAME: dev-demo-confluence.service
+db_host: db-dev-01.example.com
+db_port: 5432
+db_name: demo_confluence_dev
+db_user: demo_confluence_user

@@ -1,14 +1,7 @@
 ---
-- name: Set jira_instance for Brand A
+- name: Set jira_instance
   ansible.builtin.set_fact:
-    jira_instance: "{{ instance }}"
-  when: domain_root == "brand-a.example.com"
-  tags: [set_application_links]
-
-- name: Set jira_instance for brand-b
-  ansible.builtin.set_fact:
-    jira_instance: "brand-b-{{ instance }}"
-  when: domain_root == "brand-b.example.com"
+    jira_instance: "{{ application_links_key | default(instance) }}"
   tags: [set_application_links]
 
 - name: Set env_prefix dynamically
@@ -27,26 +20,23 @@
       - db_name is defined
       - (app == "jira" and jira_db_password is defined) or (app == "confluence" and confluence_db_password is defined)
       - domain_root is defined
+      - jira_baseurl is defined
+      - application_links_map is defined
       - env_prefix is defined
     fail_msg: >
       One or more required variables are missing.
       Make sure jira_instance, db_host, db_user, db_name,
-      {{ app }}_db_password, env_prefix and domain_root are defined.
-  tags: [set_application_links]
-
-- name: Load application links mapping
-  ansible.builtin.include_vars:
-    file: application_links_map.yml
+      {{ app }}_db_password, env_prefix, domain_root, jira_baseurl and application_links_map are defined.
   tags: [set_application_links]
 
 - name: Set app_links for current Jira instance
   ansible.builtin.set_fact:
-    app_links: "{{ application_links_map[jira_instance] | default([]) }}"
+    app_links: "{{ application_links_map[jira_instance] | default([], true) }}"
   tags: [set_application_links]
 
 - name: Fail if no app_links found for {{ jira_instance }}
   ansible.builtin.fail:
-    msg: "No application links defined for {{ jira_instance }} in application_links_map.yml"
+    msg: "No application links defined for {{ jira_instance }} in application_links_map (inventory group_vars)"
   when: app_links | length == 0
   tags: [set_application_links]
 
@@ -59,7 +49,7 @@
 
 - name: Apply SQL file to {{ db_name }} database
   ansible.builtin.shell: |
-    psql -h {{ db_host }} -U {{ db_user }} -d {{ db_name }} -f /tmp/update_application_links.sql
+    psql -h {{ db_host }} -p {{ db_port | default(5432) }} -U {{ db_user }} -d {{ db_name }} -f /tmp/update_application_links.sql
   environment:
     PGPASSWORD: "{{ (app == 'jira') | ternary(jira_db_password, confluence_db_password) }}"
   become: true

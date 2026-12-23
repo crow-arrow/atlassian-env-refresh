@@ -1,0 +1,10 @@
+---
+instance: shared-jira
+remote_host: shared-jira-prod.example.com
+SERVICE_NAME: dev-shared-jira.service
+domain_root: brand-a.example.com
+jira_baseurl: https://atlassian-dev.brand-a.example.com/dev-shared-jira
+db_host: db-dev-01.example.com
+db_port: 5432
+db_name: shared_jira_dev
+db_user: shared_jira_user

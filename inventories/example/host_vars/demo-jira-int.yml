@@ -1,0 +1,10 @@
+---
+instance: demo-jira
+remote_host: demo-jira-prod.example.com
+SERVICE_NAME: demo-jira.service
+domain_root: brand-a.example.com
+jira_baseurl: https://atlassian-int.brand-a.example.com/demo-jira
+db_host: db-int-01.example.com
+db_port: 5432
+db_name: demo_jira_int
+db_user: demo_jira_user

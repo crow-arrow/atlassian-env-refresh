@@ -1,0 +1,16 @@
+# Real inventories (host names, customers, vaults) stay out of this repository
+/inventories/*
+!/inventories/example/
+
+# Secrets
+.vault_pass*
+*.pem
+*.key
+.env
+
+*.retry
+*.log
+ansible_env/
+.venv/
+
+.vscode/

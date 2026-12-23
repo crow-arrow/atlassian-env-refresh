@@ -1,0 +1,6 @@
+---
+instance: demo-jira
+db_host: db-prod-01.example.com
+db_port: 5432
+db_name: demo_jira_prod
+db_user: demo_jira_user
